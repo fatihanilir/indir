@@ -5,50 +5,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cebinden Eve – Uygulamayı indir</title>
 <meta name="robots" content="noindex">
+<script>
+  const APP_STORE_ID = "6839087075";
+  const APPLE_PT     = "129604341";
+  const ANDROID_PKG  = "com.cebindeneve.app";
+
+  const q = new URLSearchParams(location.search);
+  const kanal = (q.get("k") || "web").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "web";
+  const kampanya = (q.get("c") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+
+  const iosUrl = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APPLE_PT}&ct=${encodeURIComponent(kampanya ? kanal + "_" + kampanya : kanal)}&mt=8`;
+  const ref = `utm_source=${kanal}&utm_medium=paid&utm_campaign=${kampanya || kanal}`;
+  const androidUrl = `https://play.google.com/store/apps/details?id=${ANDROID_PKG}&referrer=${encodeURIComponent(ref)}`;
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const mobil = isIOS || isAndroid;
+
+  if (isIOS) location.replace(iosUrl);
+  else if (isAndroid) location.replace(androidUrl);
+</script>
 <style>
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1d3d31;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
-  .k{padding:32px 24px;max-width:420px}
+  .k{padding:32px 24px;max-width:420px;display:none}
+  .y{color:#d8d2c4;font-size:15px;display:none}
   h1{font-size:26px;margin:0 0 8px}
   p{color:#d8d2c4;margin:0 0 24px}
   a.b{display:block;margin:12px auto;padding:14px 20px;border-radius:999px;background:#d2ad68;color:#1d3d31;font-weight:700;text-decoration:none;max-width:280px}
 </style>
 </head>
 <body>
-<div class="k">
+<div class="y" id="y">Yönlendiriliyor…</div>
+<div class="k" id="k">
   <h1>Cebinden Eve</h1>
   <p>İlandaki fiyatı değil, evin gerçek maliyetini gör.</p>
   <a class="b" id="ios" href="#">App Store'dan indir</a>
   <a class="b" id="android" href="#">Google Play'den indir</a>
 </div>
 <script>
-  // ====== AYARLAR ======
-  const APP_STORE_ID = "6839087075";          // App Store uygulama ID (depodan alındı)
-  const APPLE_PT     = "129604341";           // App Store Connect sağlayıcı kodu (pt)
-  const ANDROID_PKG  = "com.cebindeneve.app"; // Google Play paket adı (depodan alındı)
-  // =======================================
-
-  // Hangi kanaldan gelindi?  /indir?k=instagram  /indir?k=facebook  /indir?k=x
-  const q = new URLSearchParams(location.search);
-  const kanal = (q.get("k") || "web").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "web";
-  const kampanya = (q.get("c") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
-
-  // Apple: ct = kampanya adı (App Store Connect > Analytics > Acquisition > Campaigns'te görünür)
-  const iosUrl = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APPLE_PT}&ct=${encodeURIComponent(kampanya ? kanal + "_" + kampanya : kanal)}&mt=8`;
-
-  // Google Play: referrer içindeki utm değerleri (Play Console'da UTM source / campaign olarak görünür)
-  const ref = `utm_source=${kanal}&utm_medium=paid&utm_campaign=${kampanya || kanal}`;
-  const androidUrl = `https://play.google.com/store/apps/details?id=${ANDROID_PKG}&referrer=${encodeURIComponent(ref)}`;
-
   document.getElementById("ios").href = iosUrl;
   document.getElementById("android").href = androidUrl;
-
-  // Cihaza göre otomatik yönlendir
-  const ua = navigator.userAgent || "";
-  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const isAndroid = /Android/i.test(ua);
-  if (isIOS) location.replace(iosUrl);
-  else if (isAndroid) location.replace(androidUrl);
-  // Bilgisayardan gelen iki butonu görür.
+  if (mobil) {
+    document.getElementById("y").style.display = "block";
+    // Yönlendirme 2 sn içinde olmazsa butonları göster (yedek)
+    setTimeout(function(){
+      document.getElementById("y").style.display = "none";
+      document.getElementById("k").style.display = "block";
+    }, 2000);
+  } else {
+    document.getElementById("k").style.display = "block";
+  }
 </script>
 </body>
 </html>
